@@ -1,27 +1,22 @@
 #' Fine-Level Structure Simulator
 #'
-#' A population genetic simulator, which is able to generate synthetic datasets
-#' for single-nucleotide polymorphisms (SNP) for multiple populations. The
-#' genetic distances among populations can be set according to the Fixation
-#' Index (Fst). This tool is able to simulate outlying individuals and missing
-#' SNPs can be specified. For Genome-wide association study (GWAS), disease
-#' status can be set in desired level according risk ratio.
+#' FILEST simulates single-nucleotide polymorphism (SNP) data for several
+#' populations at once. You control how far apart the populations are by
+#' setting the fixation index (Fst) between them. You can also add outlying
+#' individuals, missing genotypes, and cases with disease-associated SNPs for
+#' genome-wide association studies (GWAS).
 #'
-#' The R package \pkg{FILEST} requires \pkg{KRIS} and \pkg{rARPACK}.
-#'
-#' Here is the list of functions in the R package \pkg{FILEST}:
-#' \itemize{
-#' \item \code{\link{cbind_bigmatrix}}
-#' \item \code{\link{create.template.setting}}
-#' \item \code{\link{demo.filest}}
-#' \item \code{\link{filest}}
-#' \item \code{\link{rbind_bigmatrix}}
+#' To get started, run \code{\link{demo.filest}}. The main functions are:
+#' \describe{
+#' \item{\code{\link{filest}}}{Run a simulation from a setting file.}
+#' \item{\code{\link{create.template.setting}}}{Create a setting file to edit.}
+#' \item{\code{\link{demo.filest}}}{Run a demo simulation.}
 #' }
+#' The helpers \code{\link{rbind_bigmatrix}} and \code{\link{cbind_bigmatrix}}
+#' combine large matrices.
 #'
 #' @keywords internal
-#' @import rARPACK
 #' @import KRIS
 "_PACKAGE"
-#> [1] "_PACKAGE"
 
 NULL

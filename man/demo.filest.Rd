@@ -2,19 +2,25 @@
 % Please edit documentation in R/filest.R
 \name{demo.filest}
 \alias{demo.filest}
-\title{Demonstration the filest function}
+\title{Run a demo simulation}
 \usage{
 demo.filest()
 }
 \value{
-The output directory
+The temporary directory that holds \code{example1.txt} and the
+output folder \code{example1}.
 }
 \description{
-This function generates the setting file and demonstrate how to use \code{\link{filest}}.
+Writes the setting file \code{example1.txt} to a temporary directory and
+runs \code{\link{filest}} on it. The setting simulates two populations of
+100 individuals each with 1000 SNPs. Use the setting file as a starting
+point for your own simulations.
 }
 \examples{
+output_dir <- demo.filest()
+dir(file.path(output_dir, "example1"))
 
-#To run this function, simply call demo.filest()
-demo.filest()
-
+}
+\seealso{
+\code{\link{filest}}, \code{\link{create.template.setting}}
 }

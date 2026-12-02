@@ -1,94 +1,169 @@
 
-# R Package FILEST
+<!-- README.md is generated from README.Rmd. Please edit that file -->
 
-## Summary
+# FILEST <img src="man/figures/filest_logo.png" align="right"/>
 
-The R package ```FILEST``` (Fine-Level Structure Simulator) is a population 
-genetic simulator. The simulator is able to generate synthetic datasets for 
-single-nucleotide polymorphisms (SNP) for multiple populations. The genetic 
-distances among populations can be set according to the Fixation Index (Fst). 
-This tool is able to simulate outlying individuals and missing SNPs can be 
-specified. For Genome-wide association study (GWAS), disease status can be set 
-in desired level according risk ratio.
+<!-- badges: start -->
 
-The R package ```FILEST``` requires ```KRIS``` and ```rARPACK```
+[![R-CMD-check](https://github.com/kridsadakorn/filest/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kridsadakorn/filest/actions/workflows/R-CMD-check.yaml)
+[![CRAN
+status](https://www.r-pkg.org/badges/version/FILEST)](https://CRAN.R-project.org/package=FILEST)
+[![License:
+MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Lifecycle:
+maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4499544.svg)](https://doi.org/10.5281/zenodo.4499544)
+[![FOSSA
+Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fkridsadakorn%2Ffilest.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fkridsadakorn%2Ffilest?ref=badge_shield)
+<!-- badges: end -->
 
-Here is the list of functions in the R package ```FILEST```:
+FILEST (Fine-Level Structure Simulator) simulates single-nucleotide
+polymorphism (SNP) data for several populations at once. You control how
+far apart the populations are by setting the fixation index (Fst)
+between them.
 
-* ```cbind_bigmatrix```
-* ```create.template.setting```
-* ```demo.filest```
-* ```filest```
-* ```rbind_bigmatrix```
+You can also:
+
+- add outlying individuals,
+- add missing genotypes,
+- add cases and disease-associated SNPs for genome-wide association
+  studies (GWAS).
 
 ## Installation
 
-Install the released version of ```FILEST``` from CRAN:
+Install the released version from
+[CRAN](https://CRAN.R-project.org/package=FILEST):
 
-
-```r
+``` r
 install.packages("FILEST")
 ```
 
-## For developemenpers: problem sovling in checking the package as CRAN
+Or install the development version from
+[GitHub](https://github.com/kridsadakorn/filest):
 
-### Error of Roxygen2 in building RD files
+``` r
+install.packages("remotes")
+remotes::install_github("kridsadakorn/filest", dependencies = TRUE)
+```
 
-The source codes in this package include the Roxgen's syntax. If there is a 
-problem for generating the RD files (facing some errors) using RStudio (_Build > 
-Document_), try to use ```roxygen2::roxygenise()``` instead of _Build > Document_ 
-from the menu. Alternatively, install the package ```devtools```, then enable 
-RStudio to use the functions from ```devtools``` (check _Build > Configure Build 
-Tools... > use devtools package functions if available_) or run 
-```devtools::document()``` in the console.
+## Quick start
 
-### Error of testthat for unit testing
+The easiest way to start is to run the demo. It writes a setting file,
+simulates two populations of 100 individuals each and saves the results
+in a temporary directory.
 
-When facing error for ```testthat```, try to update the package ```testthat``` and add 
-```Suggests: testthat``` in _DESCRIPTION_ file.
+``` r
+library(FILEST)
 
-### Submit package to CRAN
+output_dir <- demo.filest()
+```
 
-Check the submission using ```R CMD check --as-cran``` and a current version of 
-r-devel, as mandated by the CRAN Repository Policy. (You could do so using the 
-win-builder service at http://win-builder.r-project.org)
+The setting file is `example1.txt`:
 
-## Resubmit new version to CRAN
+``` r
+cat(readLines(file.path(output_dir, "example1.txt")), sep = "\n")
+#> --setting=example1
+#> --population=100,100
+#> --fst=0.01,0.01
+#> --case=0,0
+#> --outlier=0,0
+#> --marker=1000
+#> --replicate=1
+#> --riskratio=1
+#> --no.case.snp=0
+#> --pc=TRUE
+#> --missing=0
+#> --fulloutput=TRUE
+```
 
-Check downstream dependencies with ```devtools::revdep_check()```
+The simulated files are in the folder `example1`:
 
-### Error on checking DESCRIPTION meta-information in Linux
+``` r
+dir(file.path(output_dir, "example1"))
+#>  [1] "simSNP_rep1_data_numMark_rowInd_colVar.txt"
+#>  [2] "simSNP_rep1_data_numMark_rowVar_colInd.txt"
+#>  [3] "simSNP_rep1_eigenvector10.txt"             
+#>  [4] "simSNP_rep1_estimated_Fst.txt"             
+#>  [5] "simSNP_rep1_individuals_with_header.txt"   
+#>  [6] "simSNP_rep1_individuals.txt"               
+#>  [7] "simSNP_rep1_PC.pdf"                        
+#>  [8] "simSNP_rep1_PC10.txt"                      
+#>  [9] "simSNP_rep1.bed"                           
+#> [10] "simSNP_rep1.bim"                           
+#> [11] "simSNP_rep1.fam"                           
+#> [12] "simSNP_rep1.RData"
+```
 
-Edit ~/.profile, ~/.bash_profile or ~/.bashrc, then add
+To run your own simulation, create a template, edit it, and pass it to
+`filest()`:
 
-export LANG=en_US.UTF-8
+``` r
+setting_file <- create.template.setting(out.file = "my_setting.txt", no.setting = 1)
+# Edit my_setting.txt, then:
+filest(setting = setting_file, out = "my_output")
+```
 
-export LC_ALL=en_US.UTF-8
+## The setting file
 
-## CONTRIBUTOR CODE OF CONDUCT
+A setting file is a plain text file with one parameter per line, written
+as `--name=value`. Lines starting with `#` are comments. One file can
+hold several settings; each one starts with `--setting`.
 
-As contributors and maintainers of this project, we pledge to respect all people 
-who contribute through reporting issues, posting feature requests, updating 
-documentation, submitting pull requests or patches, and other activities.
+Lists have one value per population, separated by commas, so
+`--population`, `--fst`, `--case` and `--outlier` must all have the same
+length. `--marker` and `--replicate` are also required; the other
+parameters are optional.
 
-We are committed to making participation in this project a harassment-free 
-experience for everyone, regardless of level of experience, gender, gender 
-identity and expression, sexual orientation, disability, personal appearance, 
-body size, race, ethnicity, age, or religion.
+| Parameter       | Example     | Meaning                                                                                                                           |
+|-----------------|-------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| `--setting`     | `example1`  | Name of the setting. The results are saved in a folder with this name.                                                            |
+| `--population`  | `100,100`   | Number of individuals in each population.                                                                                         |
+| `--fst`         | `0.01,0.01` | Fst between each population and the first population. The first two values should be equal.                                       |
+| `--case`        | `0,0`       | Proportion of cases in each population (0 means no cases).                                                                        |
+| `--outlier`     | `0,0`       | `1` if the population is an outlier group, `0` if not.                                                                            |
+| `--marker`      | `1000`      | Number of SNPs.                                                                                                                   |
+| `--replicate`   | `1`         | Number of data sets to simulate with this setting.                                                                                |
+| `--riskratio`   | `1`         | Risk ratio used to generate the case SNPs. Optional, default 1.                                                                   |
+| `--no.case.snp` | `0`         | Number of disease-associated SNPs added after the other SNPs. Optional, default 0.                                                |
+| `--missing`     | `0`         | Amount of missing data. The number of missing genotypes is this value times the total number of individuals. Optional, default 0. |
+| `--pc`          | `TRUE`      | Whether to calculate principal components (PCs). Optional, default `FALSE`.                                                       |
+| `--fulloutput`  | `TRUE`      | Whether to write the extra output files. Optional, default `FALSE`.                                                               |
 
-Examples of unacceptable behavior by participants include the use of sexual 
-language or imagery, derogatory comments or personal attacks, trolling, public 
-or private harassment, insults, or other unprofessional conduct.
+## Output files
 
-Project maintainers have the right and responsibility to remove, edit, or reject 
-comments, commits, code, wiki edits, issues, and other contributions that are 
-not aligned to this Code of Conduct. Project maintainers who do not follow the 
-Code of Conduct may be removed from the project team.
+Each replicate *n* gets its own set of files in the setting’s folder:
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be 
-reported by opening an issue or contacting one or more of the project 
-maintainers.
+| File                                                                         | Contents                                                                      |
+|------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| `simSNP_repn.bed`, `.bim`, `.fam`                                            | Genotypes in PLINK binary format.                                             |
+| `simSNP_repn_data_numMark_rowVar_colInd.txt`                                 | Genotypes coded 0, 1, 2 (missing is -1), one SNP per row.                     |
+| `simSNP_repn_individuals.txt`                                                | Individual ID, population label and disease status (1 = control, 2 = case).   |
+| `simSNP_repn_estimated_Fst.txt`                                              | Fst estimated between each pair of populations.                               |
+| `simSNP_repn.RData`                                                          | The simulated data as R objects.                                              |
+| `simSNP_repn_PC10.txt`, `_eigenvector10.txt`, `_PC.pdf`                      | The first 10 PCs and a plot (when `--pc=TRUE`).                               |
+| `simSNP_repn_cases.*`, `_controls.*`                                         | Cases and controls in separate PLINK files (when `--no.case.snp` is above 0). |
+| `simSNP_repn_PC.projected.txt`, `.pdf`                                       | Projected PCs and a plot (when there are cases and `--pc=TRUE`).              |
+| `simSNP_repn_data_numMark_rowInd_colVar.txt`, `_individuals_with_header.txt` | Extra files (when `--fulloutput=TRUE`).                                       |
 
-This Code of Conduct is adapted from the Contributor Covenant, version 1.0.0, 
-available at https://www.contributor-covenant.org/version/1/0/0/code-of-conduct.html
+## Documentation
 
+The full reference manual is at <https://www.biostatgen.org/filest/>. In
+R, see `?filest`.
+
+## Citation
+
+Run `citation("FILEST")` in R.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+[![FOSSA
+Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fkridsadakorn%2Ffilest.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2Fkridsadakorn%2Ffilest?ref=badge_large)
+
+## About
+
+- Prof. Kristel Van Steen
+  <img src="man/figures/bio3_logo.png" width="40px" align="center"/><br />
+- Kridsadakorn Chaichoompu, visit
+  <a href="https://www.biostatgen.org/" border=0 style="border:0; text-decoration:none; outline:none"><img src="man/figures/biostatgen_logo.png" width="110px" align="center"/></a><br />
